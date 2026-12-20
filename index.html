@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مواقيت الصلاة</title>
+<meta name="claude:search" content="تطبيق مواقيت الصلاة بالعربية يعمل بدون إنترنت. يعرض الصلاة القادمة والعد التنازلي بالساعات والدقائق والثواني، مع الشروق والتاريخ الهجري والميلادي، وخلفيات إسلامية متحركة متغيرة وإعدادات للبلد والمدينة.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06221f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Reem+Kufi:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f2d27a;--gold2:#c9972b;--bg:#06221f;--ink:#fff8e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Reem Kufi','Amiri',Tahoma,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+#shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 40%,rgba(0,0,0,.6))}
+#app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 14px}
+.top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:clamp(11px,3vw,15px)}
+.dt b{display:block;color:var(--gold);font-size:1.05em}
+.dt{line-height:1.6;max-width:36%;text-shadow:0 2px 8px #000}
+.mid{text-align:center}
+h1{font-family:Amiri,serif;font-size:clamp(34px,9vw,68px);background:linear-gradient(100deg,#b8860b,#fff3b0,#f2d27a,#b8860b);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite,float 5s ease-in-out infinite;filter:drop-shadow(0 4px 14px rgba(242,210,122,.45))}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes float{50%{transform:translateY(-6px) scale(1.03)}}
+.city{opacity:.8;font-size:14px;margin-top:2px}
+.next{margin-top:18px;font-size:clamp(18px,5vw,28px)}
+.next span{color:var(--gold);font-size:1.3em}
+#cd{font-family:'Reem Kufi',sans-serif;font-size:clamp(46px,14vw,104px);letter-spacing:3px;direction:ltr;text-shadow:0 0 30px rgba(242,210,122,.6);font-variant-numeric:tabular-nums}
+#at{opacity:.85;font-size:16px}
+.row{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.p{background:rgba(255,248,230,.08);border:1px solid rgba(242,210,122,.35);border-radius:16px;padding:12px 2px;text-align:center;backdrop-filter:blur(6px);transition:.5s}
+.p b{display:block;font-size:clamp(12px,3.4vw,19px);color:var(--gold)}
+.p i{display:block;font-style:normal;font-size:clamp(11px,3vw,17px);margin-top:6px;direction:ltr}
+.p.on{background:linear-gradient(160deg,rgba(242,210,122,.35),rgba(201,151,43,.15));transform:translateY(-6px) scale(1.06);box-shadow:0 0 24px rgba(242,210,122,.6);animation:glow 2s infinite}
+@keyframes glow{50%{box-shadow:0 0 38px rgba(242,210,122,.9)}}
+.p{cursor:pointer}.p.sel{outline:2px solid #fff3b0;outline-offset:2px}
+.dev{font-family:Amiri,serif;font-size:19px;margin-top:10px;background:linear-gradient(90deg,#8a6a1c,#fff3b0,#8a6a1c);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;opacity:.9}
+.gear,.snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);background:rgba(0,0,0,.4);border:1px solid var(--gold2);color:var(--gold);border-radius:50%;width:42px;height:42px;font-size:21px;cursor:pointer;z-index:5}
+.gear{right:14px}.snd{left:14px}
+#set{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:20}
+#set.o{display:flex}
+.box{background:#0b2f2a;border:1px solid var(--gold2);border-radius:20px;padding:22px;width:min(90vw,360px);display:grid;gap:12px}
+.box h2{color:var(--gold);font-family:Amiri,serif;text-align:center}
+select,button.ok{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--gold2);background:#06221f;color:var(--ink)}
+button.ok{background:var(--gold2);color:#222;cursor:pointer}
+#splash{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#0c4a41,#03110f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity 1.4s;cursor:pointer;text-align:center}
+#splash.h{opacity:0;pointer-events:none}
+#splash h1{font-size:clamp(44px,13vw,100px)}
+.tap{animation:pulse 1.6s infinite;color:var(--gold)}
+@keyframes pulse{50%{opacity:.3}}
+#splash .dev{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);font-size:24px}
+.dt{cursor:pointer}
+.ov{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 14px;background:radial-gradient(circle at 50% 20%,#0c4a41,#03110f);overflow:auto}
+.ov.o{display:flex}
+.bar{width:100%;max-width:560px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bk{font:inherit;background:rgba(0,0,0,.4);border:1px solid var(--gold2);color:var(--gold);border-radius:12px;padding:9px 16px;cursor:pointer}
+.nav{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.nav button{font:inherit;background:none;border:1px solid var(--gold2);color:var(--gold);border-radius:10px;padding:8px 12px;cursor:pointer}
+.nav b{color:var(--gold);font-size:20px;font-family:Amiri,serif}
+.grid{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{text-align:center;color:var(--gold);font-size:12px;padding:6px 0}
+.cd{background:rgba(255,248,230,.07);border:1px solid rgba(242,210,122,.2);border-radius:10px;padding:8px 2px;text-align:center;min-height:52px}
+.cd b{display:block;font-size:18px}.cd small{opacity:.6;font-size:11px}
+.cd.td{background:rgba(242,210,122,.3);border-color:var(--gold);box-shadow:0 0 14px rgba(242,210,122,.6)}
+#al{z-index:25;justify-content:center;text-align:center;gap:14px}
+#al .bar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:auto}
+#al h3{font-size:clamp(20px,6vw,32px);font-weight:600}
+#alk{font-family:Amiri,serif;font-size:clamp(60px,22vw,150px);color:#f8e3a0;text-shadow:0 0 40px #f2d27a;animation:float 3s ease-in-out infinite}
+@media(max-width:480px){.row{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="shade"></div>
+<div id="app">
+ <div class="top">
+  <div class="dt"><b>التقويم الهجري</b><span id="hj"></span></div>
+  <div class="dt" style="text-align:left"><b>التقويم الميلادي</b><span id="gr"></span></div>
+ </div>
+ <div class="mid">
+  <h1>مواقيت الصلاة</h1><div class="city" id="cityl"></div>
+  <div class="next"><span id="lb" style="color:inherit;font-size:1em">الصلاة القادمة:</span> <span id="nn"></span></div>
+  <div id="cd">00:00:00</div>
+  <div id="at"></div>
+ </div>
+ <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+  <div class="row" id="row"></div>
+  <div class="dev">المطور ادهم</div>
+ </div>
+</div>
+<button class="gear" id="gb" aria-label="الإعدادات">⚙</button>
+<button class="snd" id="sb" aria-label="الصوت">🔊</button>
+<div id="set"><div class="box"><h2>الإعدادات</h2>
+ <label>البلد<select id="sc"></select></label>
+ <label>المحافظة / المنطقة<select id="sr"></select></label>
+ <label>المدينة / الحي<select id="sy"></select></label>
+ <label>صوت الأذان (ملف صوتي من جهازك)<input type="file" id="af" accept="audio/*"></label><div id="am" style="font-size:13px;opacity:.8"></div><button class="ok" id="tb" type="button">تجربة الأذان</button>
+ <button class="ok" id="so">حفظ</button></div></div>
+<div id="cal" class="ov"><div class="bar"><button class="bk" id="cb">→ رجوع</button></div><div class="nav"><button id="cp">الشهر السابق</button><b id="ch"></b><button id="cn">الشهر التالي</button></div><div class="grid" id="cg"></div></div>
+<div id="al" class="ov"><div class="bar"><button class="bk" id="alb">→ رجوع</button></div><h3>حان الآن موعد أذان</h3><div id="alk"></div><div class="dev">المطور ادهم</div></div>
+<div id="splash"><h1>مواقيت الصلاة</h1><div class="tap">اضغط للدخول</div><div class="dev">المطور ادهم</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const DATA=`مصر|Africa/Cairo|القاهرة,30.04,31.24;الجيزة,30.01,31.21;الإسكندرية,31.20,29.92;الأقصر,25.69,32.64;أسوان,24.09,32.90;المنصورة,31.04,31.38;طنطا,30.79,31.00;بورسعيد,31.26,32.30;السويس,29.97,32.55;أسيوط,27.18,31.18;شرم الشيخ,27.91,34.33
+السعودية|Asia/Riyadh|مكة,21.42,39.83;المدينة,24.47,39.61;الرياض,24.71,46.68;جدة,21.54,39.17;الدمام,26.43,50.10
+الإمارات|Asia/Dubai|دبي,25.20,55.27;أبوظبي,24.45,54.38;الشارقة,25.35,55.42
+الكويت|Asia/Kuwait|الكويت,29.38,47.99
+قطر|Asia/Qatar|الدوحة,25.29,51.53
+البحرين|Asia/Bahrain|المنامة,26.23,50.59
+عُمان|Asia/Muscat|مسقط,23.59,58.41
+الأردن|Asia/Amman|عمّان,31.95,35.93
+فلسطين|Asia/Jerusalem|القدس,31.77,35.21;غزة,31.50,34.47
+لبنان|Asia/Beirut|بيروت,33.89,35.50
+سوريا|Asia/Damascus|دمشق,33.51,36.29
+العراق|Asia/Baghdad|بغداد,33.31,44.37
+اليمن|Asia/Aden|صنعاء,15.37,44.19
+السودان|Africa/Khartoum|الخرطوم,15.50,32.56
+ليبيا|Africa/Tripoli|طرابلس,32.89,13.19
+تونس|Africa/Tunis|تونس,36.81,10.18
+الجزائر|Africa/Algiers|الجزائر,36.75,3.06
+المغرب|Africa/Casablanca|الدار البيضاء,33.57,-7.59;الرباط,34.02,-6.84
+تركيا|Europe/Istanbul|إسطنبول,41.01,28.98;أنقرة,39.93,32.86`;
+const GULF=['السعودية','الإمارات','الكويت','قطر','البحرين','عُمان','اليمن'];
+const EXTRA=`مصر|Africa/Cairo|القاهرة~القاهرة,30.04,31.24~مدينة نصر,30.06,31.34~المعادي,29.96,31.25~التجمع الخامس,30.01,31.47;الجيزة~الجيزة,30.01,31.21~6 أكتوبر,29.97,30.93~الشيخ زايد,30.02,30.97~العياط,29.62,31.25;الإسكندرية~الإسكندرية,31.20,29.92~برج العرب,30.85,29.60;القليوبية~بنها,30.47,31.18~شبرا الخيمة,30.13,31.24;الشرقية~الزقازيق,30.59,31.50~العاشر من رمضان,30.30,31.75~بلبيس,30.42,31.56;الدقهلية~المنصورة,31.04,31.38~ميت غمر,30.72,31.26;الغربية~طنطا,30.79,31.00~المحلة الكبرى,30.97,31.17;كفر الشيخ~كفر الشيخ,31.11,30.94~دسوق,31.13,30.65;المنوفية~شبين الكوم,30.56,31.01~مدينة السادات,30.37,30.54;البحيرة~دمنهور,31.04,30.47~كفر الدوار,31.14,30.13;دمياط~دمياط,31.42,31.81~رأس البر,31.51,31.83;بورسعيد~بورسعيد,31.26,32.30;الإسماعيلية~الإسماعيلية,30.60,32.27;السويس~السويس,29.97,32.55;شمال سيناء~العريش,31.13,33.80;جنوب سيناء~شرم الشيخ,27.91,34.33~دهب,28.50,34.51~الطور,28.24,33.62;الفيوم~الفيوم,29.31,30.84;بني سويف~بني سويف,29.07,31.10;المنيا~المنيا,28.11,30.75~ملوي,27.73,30.84;أسيوط~أسيوط,27.18,31.18~أبنوب,27.27,31.15;سوهاج~سوهاج,26.56,31.70~جرجا,26.34,31.89;قنا~قنا,26.16,32.72~نجع حمادي,26.05,32.24~دشنا,26.13,32.47~قوص,25.91,32.76~أبوتشت,26.07,31.31;الأقصر~الأقصر,25.69,32.64~إسنا,25.29,32.55;أسوان~أسوان,24.09,32.90~كوم أمبو,24.48,32.93~أبوسمبل,22.34,31.62;البحر الأحمر~الغردقة,27.26,33.81~سفاجا,26.73,33.94~مرسى علم,25.07,34.89;الوادي الجديد~الخارجة,25.45,30.55~الداخلة,25.50,29.16;مطروح~مرسى مطروح,31.35,27.24~سيوة,29.20,25.52~العلمين,30.83,28.95
+السعودية|Asia/Riyadh|منطقة مكة~مكة,21.42,39.83~جدة,21.54,39.17~الطائف,21.27,40.42;المدينة المنورة~المدينة,24.47,39.61~ينبع,24.09,38.06;الرياض~الرياض,24.71,46.68~الخرج,24.15,47.31;المنطقة الشرقية~الدمام,26.43,50.10~الخبر,26.28,50.21~الأحساء,25.38,49.59;عسير~أبها,18.22,42.51;تبوك~تبوك,28.38,36.57
+الإمارات|Asia/Dubai|دبي~دبي,25.20,55.27;أبوظبي~أبوظبي,24.45,54.38~العين,24.21,55.76;الشارقة~الشارقة,25.35,55.42
+الأردن|Asia/Amman|عمّان~عمّان,31.95,35.93;إربد~إربد,32.56,35.85;العقبة~العقبة,29.53,35.01
+فلسطين|Asia/Jerusalem|القدس~القدس,31.77,35.21;غزة~غزة,31.50,34.47;الضفة~رام الله,31.90,35.20~نابلس,32.22,35.26
+لبنان|Asia/Beirut|بيروت~بيروت,33.89,35.50;الشمال~طرابلس,34.44,35.83
+سوريا|Asia/Damascus|دمشق~دمشق,33.51,36.29;حلب~حلب,36.20,37.16
+العراق|Asia/Baghdad|بغداد~بغداد,33.31,44.37;البصرة~البصرة,30.51,47.78;نينوى~الموصل,36.34,43.13
+الجزائر|Africa/Algiers|الجزائر~الجزائر,36.75,3.06;وهران~وهران,35.70,-0.63
+المغرب|Africa/Casablanca|الدار البيضاء~الدار البيضاء,33.57,-7.59;الرباط~الرباط,34.02,-6.84;مراكش~مراكش,31.63,-8.01
+موريتانيا|Africa/Nouakchott|نواكشوط~نواكشوط,18.08,-15.98
+الصومال|Africa/Mogadishu|مقديشو~مقديشو,2.05,45.32
+جيبوتي|Africa/Djibouti|جيبوتي~جيبوتي,11.59,43.15
+باكستان|Asia/Karachi|السند~كراتشي,24.86,67.01;البنجاب~لاهور,31.55,74.34
+إندونيسيا|Asia/Jakarta|جاوة~جاكرتا,-6.21,106.85
+ماليزيا|Asia/Kuala_Lumpur|كوالالمبور~كوالالمبور,3.14,101.69
+بريطانيا|Europe/London|لندن~لندن,51.51,-0.13
+ألمانيا|Europe/Berlin|برلين~برلين,52.52,13.40
+أمريكا|America/New_York|نيويورك~نيويورك,40.71,-74.01`;
+const C={};(DATA+'\n'+EXTRA).split('\n').forEach(l=>{const[a,tz,cs]=l.split('|'),pc=t=>{const p=t.split(',');return{n:p[0],lat:+p[1],lon:+p[2]}};C[a]={tz,regs:cs.split(';').map(s=>{const q=s.split('~');return q.length>1?{n:q[0],cs:q.slice(1).map(pc)}:{n:q[0].split(',')[0],cs:[pc(q[0])]}})}});
+let S={country:'مصر',region:'القاهرة',city:'القاهرة',mute:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pt')||'{}'))}catch(e){}
+function cur(){const c=C[S.country]||C['مصر'],rg=c.regs.find(r=>r.n===S.region)||c.regs[0];return{c,rg,ct:rg.cs.find(x=>x.n===S.city)||rg.cs[0]}}
+function parts(tz,d){const o={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(d).forEach(p=>o[p.type]=+p.value);return o}
+function offs(tz,d){const p=parts(tz,d);return(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(d/1000)*1000)/36e5}
+const mod=(a,n)=>((a%n)+n)%n;
+function times(shift){
+ const{c,ct}=cur(),r=Math.PI/180,p=parts(c.tz,new Date()),base=Date.UTC(p.year,p.month-1,p.day+shift);
+ const off=offs(c.tz,new Date(base+9*36e5)),jd=base/864e5+2440587.5+.5,D=jd-2451545;
+ const g=mod(357.529+.98560028*D,360),q=mod(280.459+.98564736*D,360),L=q+1.915*Math.sin(g*r)+.02*Math.sin(2*g*r),e=23.439-3.6e-7*D;
+ const RA=mod(Math.atan2(Math.cos(e*r)*Math.sin(L*r),Math.cos(L*r))/r/15,24),eqt=mod(q/15-RA+12,24)-12;
+ const dec=Math.asin(Math.sin(e*r)*Math.sin(L*r))/r,lat=ct.lat;
+ const T=a=>Math.acos((-Math.sin(a*r)-Math.sin(dec*r)*Math.sin(lat*r))/(Math.cos(dec*r)*Math.cos(lat*r)))/r/15;
+ const dh=12+off-ct.lon/15-eqt,gulf=GULF.includes(S.country);
+ const ang=-Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*r)))/r;
+ const asr=dh+Math.acos((Math.sin(ang*r)-Math.sin(lat*r)*Math.sin(dec*r))/(Math.cos(lat*r)*Math.cos(dec*r)))/r/15;
+ const mg=dh+T(.833);
+ const h=[['الفجر',dh-T(gulf?18.5:19.5)],['الشروق',dh-T(.833)],['الظهر',dh+.02],['العصر',asr],['المغرب',mg+.02],['العشاء',gulf?mg+1.5:dh+T(17.5)]];
+ return h.map(([k,v])=>({k,t:base+(v-off)*36e5}));
+}
+const fmt=ms=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:cur().c.tz,hour:'numeric',minute:'2-digit',hour12:true}).format(ms);
+const pad=n=>String(n).padStart(2,'0');
+let lastKey='',lastK='',sel=null;
+function tick(){
+ const now=Date.now(),list=[...times(0),...times(1)];
+ const nx=list.find(x=>x.t>now),n=(sel&&list.find(x=>x.k===sel&&x.t>now))||nx,td=list.slice(0,6);$('#lb').textContent=n===nx?'الصلاة القادمة:':'باقي على';
+ $('#nn').textContent=n.k;$('#at').textContent='موعد الأذان: '+fmt(n.t);
+ const d=Math.max(0,n.t-now),s=Math.floor(d/1e3);
+ $('#cd').textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
+ $('#row').innerHTML=td.map(x=>`<div class="p${x.k===nx.k?' on':''}${x.k===sel?' sel':''}" data-k="${x.k}"><b>${x.k}</b><i>${fmt(x.t)}</i></div>`).join('');
+ const pt=td.find(x=>x.k===lastK);if(lastKey&&lastKey!==nx.k&&lastK!=='الشروق'&&pt&&now-pt.t<12e4){adhan();showAl(lastK)}
+ lastKey=nx.k;lastK=nx.k;
+ const z=cur().c.tz,dn=new Date();
+ $('#hj').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{dateStyle:'full',timeZone:z}).format(dn);
+ $('#gr').textContent=new Intl.DateTimeFormat('ar-EG-u-ca-gregory-nu-latn',{dateStyle:'full',timeZone:z}).format(dn);
+ const u=cur();$('#cityl').textContent=[u.ct.n,u.rg.n===u.ct.n?'':u.rg.n,S.country].filter(Boolean).join(' — ');
+}
+/* sound */
+let AC;
+function chime(long){
+ if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+ const notes=long?[523,659,784,1047,784,659,523]:[392,523,659,784,1047];
+ notes.forEach((f,i)=>{const t=AC.currentTime+i*(long?.35:.22),o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
+  o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.04);g.gain.exponentialRampToValueAtTime(.0008,t+1.8);
+  o.connect(g);o2.connect(g);g.connect(AC.destination);o.start(t);o2.start(t);o.stop(t+2);o2.stop(t+2)})}catch(e){}
+}
+let adAudio=null;
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('pt',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=no})}
+async function loadAdhan(){try{const q=(await idb()).transaction('f').objectStore('f').get('adhan');q.onsuccess=()=>{if(q.result){adAudio=new Audio(URL.createObjectURL(q.result));$('#am').textContent='صوت الأذان محفوظ'}}}catch(e){}}
+function adhan(){if(S.mute)return;if(adAudio){adAudio.currentTime=0;adAudio.play().catch(()=>chime(true))}else chime(true)}
+$('#af').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{(await idb()).transaction('f','readwrite').objectStore('f').put(f,'adhan');adAudio=new Audio(URL.createObjectURL(f));$('#am').textContent='تم حفظ: '+f.name}catch(err){$('#am').textContent='تعذر حفظ الملف'}};
+$('#tb').onclick=adhan;
+$('#row').onclick=e=>{const p=e.target.closest('.p');if(p){sel=sel===p.dataset.k?null:p.dataset.k;tick()}};
+const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'],GM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],WD=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],DAY=864e5;
+const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'});
+const hp=ms=>{const o={};HF.formatToParts(ms).forEach(p=>o[p.type]=+p.value);return o};
+const h1=ms=>ms-(hp(ms).day-1)*DAY,g1=ms=>{const d=new Date(ms);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1,12)};
+let cm='h',cs=0,alT;
+function todayMs(){const p=parts(cur().c.tz,new Date());return Date.UTC(p.year,p.month-1,p.day,12)}
+function mlen(){if(cm==='g'){const d=new Date(cs);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()}let n=0;const m=hp(cs).month;while(n<31&&hp(cs+n*DAY).month===m)n++;return n}
+function drawCal(){const n=mlen(),t=todayMs(),d0=(new Date(cs).getUTCDay()+1)%7;let h='',head;
+ if(cm==='h'){const p=hp(cs);head=HM[p.month-1]+' '+p.year+' هـ'}else{const d=new Date(cs);head=GM[d.getUTCMonth()]+' '+d.getUTCFullYear()+' م'}
+ for(let i=0;i<d0;i++)h+='<div></div>';
+ for(let i=0;i<n;i++){const ms=cs+i*DAY,o=cm==='h'?new Date(ms).getUTCDate():hp(ms).day;h+=`<div class="cd${ms===t?' td':''}"><b>${i+1}</b><small>${o}</small></div>`}
+ $('#ch').textContent=head;$('#cg').innerHTML=WD.map(w=>`<div class="wd">${w}</div>`).join('')+h}
+function openCal(m){cm=m;const t=todayMs();cs=m==='h'?h1(t):g1(t);$('#cal').classList.add('o');drawCal()}
+function stepCal(k){if(k>0)cs+=mlen()*DAY;else{const e=cs-DAY;cs=cm==='h'?h1(e):g1(e)}drawCal()}
+const dts=document.querySelectorAll('.dt');dts[0].onclick=()=>openCal('h');dts[1].onclick=()=>openCal('g');
+$('#cb').onclick=()=>$('#cal').classList.remove('o');$('#cp').onclick=()=>stepCal(-1);$('#cn').onclick=()=>stepCal(1);
+function showAl(k){$('#alk').textContent=k;$('#al').classList.add('o');clearTimeout(alT);alT=setTimeout(()=>$('#al').classList.remove('o'),6e4)}
+$('#alb').onclick=()=>{$('#al').classList.remove('o');clearTimeout(alT)};
+loadAdhan();
+$('#splash').onclick=()=>{chime(false);$('#splash').classList.add('h')};
+$('#sb').onclick=()=>{S.mute=!S.mute;$('#sb').textContent=S.mute?'🔇':'🔊';save();if(!S.mute)chime(false)};
+$('#sb').textContent=S.mute?'🔇':'🔊';
+function save(){try{localStorage.setItem('pt',JSON.stringify(S))}catch(e){}}
+/* settings */
+$('#sc').innerHTML=Object.keys(C).map(k=>`<option>${k}</option>`).join('');
+function fillR(){$('#sr').innerHTML=C[$('#sc').value].regs.map(r=>`<option>${r.n}</option>`).join('');fillC()}
+function fillC(){const c=C[$('#sc').value],r=c.regs.find(r=>r.n===$('#sr').value)||c.regs[0];$('#sy').innerHTML=r.cs.map(t=>`<option>${t.n}</option>`).join('')}
+$('#sc').onchange=fillR;$('#sr').onchange=fillC;
+$('#gb').onclick=()=>{$('#sc').value=S.country;fillR();const u=cur();$('#sr').value=u.rg.n;fillC();$('#sy').value=u.ct.n;$('#set').classList.add('o')};
+$('#so').onclick=()=>{S.country=$('#sc').value;S.region=$('#sr').value;S.city=$('#sy').value;save();$('#set').classList.remove('o');sel=null;lastKey='';tick()};
+/* backgrounds */
+const cv=$('#bg'),x=cv.getContext('2d');let W,H;
+function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const stars=Array.from({length:90},()=>({a:Math.random(),b:Math.random(),s:Math.random()*2+.4,p:Math.random()*6}));
+function sky(c1,c2,t){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,W,H);
+ stars.forEach(s=>{x.fillStyle=`rgba(255,244,200,${.3+.5*Math.abs(Math.sin(t*.8+s.p))})`;x.beginPath();x.arc(s.a*W,s.b*H,s.s,0,7);x.fill()})}
+function txt(s,px,py,size,glow){x.font=`700 ${size}px Amiri,serif`;x.textAlign='center';x.textBaseline='middle';x.shadowColor=glow||'#f2d27a';x.shadowBlur=30;x.fillStyle='#f8e3a0';x.fillText(s,px,py);x.shadowBlur=0}
+function star8(cx,cy,R,rot,col){x.strokeStyle=col;x.lineWidth=2;for(let k=0;k<2;k++){x.beginPath();for(let i=0;i<=4;i++){const a=rot+k*Math.PI/4+i*Math.PI/2;x.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}x.stroke()}}
+const SC=[
+ (t)=>{sky('#04302b','#0a1f3a',t);const cx=W/2,cy=H*.45,R=Math.min(W,H)*.42;
+  for(let i=1;i<4;i++)star8(cx,cy,R*i/3,t*.15*(i%2?1:-1),`rgba(242,210,122,${.25/i+.1})`);
+  txt('الإسلام',cx,cy,Math.min(W*.24,200)*(1+.03*Math.sin(t*2)),'#2fd6b0')},
+ (t)=>{sky('#1a1040','#07162e',t);const cx=W/2,cy=H*.42,R=Math.min(W,H)*.27,N=33,tl=.9,pts=[];
+  for(let i=0;i<N;i++){const a=t*.6+i*2*Math.PI/N,px=R*Math.cos(a),pz=R*Math.sin(a),y=pz*Math.sin(tl),z=pz*Math.cos(tl),sc=1/(1-z/(R*3.2));pts.push({X:cx+px*sc,Y:cy+y*sc,z,sc})}
+  pts.sort((a,b)=>a.z-b.z).forEach(p=>{const r=R*.11*p.sc,g=x.createRadialGradient(p.X-r*.35,p.Y-r*.35,r*.1,p.X,p.Y,r);g.addColorStop(0,'#fff6c8');g.addColorStop(.5,'#e2b13c');g.addColorStop(1,'#6d4a08');x.fillStyle=g;x.beginPath();x.arc(p.X,p.Y,r,0,7);x.fill()});
+  txt('سبحان الله',cx,H*.78,Math.min(W*.12,70),'#b79cff')},
+ (t)=>{sky('#052b33','#10192e',t);const P=['الشهادتان','الصلاة','الزكاة','الصوم','الحج'],i=Math.floor(t/1.7)%5,k=(t%1.7)/1.7,a=Math.sin(Math.PI*k);
+  x.globalAlpha*=a;const cx=W/2,cy=H*.45,r=Math.min(W,H)*.2*(.8+.3*k);x.strokeStyle='#f2d27a';x.lineWidth=3;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+  txt(String(i+1),cx,cy-r*1.35,Math.min(W*.1,60));txt(P[i],cx,cy,Math.min(W*.14,92));x.globalAlpha=1;
+  txt('أركان الإسلام',W/2,H*.2,Math.min(W*.09,52),'#2fd6b0')},
+ (t)=>{sky('#0b2a1e','#031411',t);const cx=W/2,cy=H*.45;
+  for(let i=0;i<4;i++){const k=((t*.35+i/4)%1);x.strokeStyle=`rgba(242,210,122,${.5*(1-k)})`;x.lineWidth=2;x.beginPath();x.arc(cx,cy,k*Math.min(W,H)*.6,0,7);x.stroke()}
+  txt('صلِّ يا مسلم',cx,cy,Math.min(W*.19,150)*(1+.04*Math.sin(t*2.5)),'#5dffb0')},
+ (t)=>{sky('#2a1240','#0d1a35',t);const P=['الإيمان بالله','الملائكة','الكتب','الرسل','اليوم الآخر','القدر'],i=Math.floor(t/1.7)%6,k=(t%1.7)/1.7,a=Math.sin(Math.PI*k);
+  x.globalAlpha*=a;const cx=W/2,cy=H*.45,r=Math.min(W,H)*.2*(.8+.3*k);x.strokeStyle='#f2d27a';x.lineWidth=3;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+  txt(String(i+1),cx,cy-r*1.35,Math.min(W*.1,60));txt(P[i],cx,cy,Math.min(W*.09,64));x.globalAlpha=1;
+  txt('أركان الإيمان',W/2,H*.2,Math.min(W*.09,52),'#c59bff')},
+ (t)=>{sky('#0a1030','#1c2f55',t);x.fillStyle='#f6e7a8';x.shadowColor='#f6e7a8';x.shadowBlur=30;x.beginPath();x.arc(W*.8,H*.2,34,0,7);x.fill();x.fillStyle='#0b1436';x.beginPath();x.arc(W*.8+14,H*.2-6,30,0,7);x.fill();x.shadowBlur=0;
+  const s=Math.min(W,H)/480,sw=Math.sin(t*1.5)*5;x.save();x.translate(W/2,H*.62);x.scale(s,s);
+  const gr=x.createLinearGradient(0,-60,0,-330);gr.addColorStop(0,'rgba(255,230,150,.4)');gr.addColorStop(1,'rgba(255,230,150,0)');x.fillStyle=gr;
+  x.beginPath();x.moveTo(-95,-130);x.lineTo(-170,-330);x.lineTo(170,-330);x.lineTo(95,-130);x.fill();
+  x.lineCap='round';x.strokeStyle='#f5f0e6';x.lineWidth=24;
+  [-1,1].forEach(d=>{x.beginPath();x.moveTo(d*40,-50);x.lineTo(d*80,-85);x.lineTo(d*(88+sw*d*.3),-135+sw);x.stroke();x.fillStyle='#e0a878';x.beginPath();x.arc(d*(90+sw*d*.3),-150+sw,14,0,7);x.fill()});
+  x.fillStyle='#f5f0e6';x.beginPath();x.moveTo(-45,-65);x.quadraticCurveTo(0,-80,45,-65);x.lineTo(75,170);x.lineTo(-75,170);x.fill();
+  x.fillStyle='#e0a878';x.beginPath();x.arc(0,-100,32,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(0,-112,33,Math.PI,0);x.fill();x.fillRect(-33,-114,66,6);
+  x.restore();for(let i=0;i<12;i++){const k=((t*.12+i/12)%1);x.fillStyle=`rgba(255,235,160,${1-k})`;x.beginPath();x.arc(W/2+Math.sin(i*5+t)*W*.18,H*.5-k*H*.4,2.5,0,7);x.fill()}}
+];
+const SEG=12,FADE=3.5;
+function frame(ms){const t=ms/1000,i=Math.floor(t/SEG)%6,l=t%SEG;
+ x.globalAlpha=1;SC[i](t);
+ if(l>SEG-FADE){x.globalAlpha=(l-(SEG-FADE))/FADE;SC[(i+1)%6](t);x.globalAlpha=1}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+tick();setInterval(tick,1000);
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
