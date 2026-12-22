@@ -157,7 +157,7 @@ function times(shift){
  const T=a=>Math.acos((-Math.sin(a*r)-Math.sin(dec*r)*Math.sin(lat*r))/(Math.cos(dec*r)*Math.cos(lat*r)))/r/15;
  const dh=12+off-ct.lon/15-eqt,gulf=GULF.includes(S.country);
  const ang=-Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*r)))/r;
- const asr=dh+Math.acos((Math.sin(ang*r)-Math.sin(lat*r)*Math.sin(dec*r))/(Math.cos(lat*r)*Math.cos(dec*r)))/r/15;
+ const asr=dh+Math.acos((-Math.sin(ang*r)-Math.sin(lat*r)*Math.sin(dec*r))/(Math.cos(lat*r)*Math.cos(dec*r)))/r/15;
  const mg=dh+T(.833);
  const h=[['الفجر',dh-T(gulf?18.5:19.5)],['الشروق',dh-T(.833)],['الظهر',dh+.02],['العصر',asr],['المغرب',mg+.02],['العشاء',gulf?mg+1.5:dh+T(17.5)]];
  return h.map(([k,v])=>({k,t:base+(v-off)*36e5}));
